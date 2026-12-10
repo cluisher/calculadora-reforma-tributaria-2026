@@ -1156,6 +1156,14 @@ button {
   text-align: center;
 }
 
+.scenario-block {
+  margin-bottom: 0.35rem;
+}
+
+.scenario-block .chips-label {
+  margin-top: 0;
+}
+
 .chips-label {
   margin-top: 0.95rem;
   color: var(--muted);
@@ -2669,6 +2677,41 @@ button {
 
   .expense-total__secondary {
     text-align: left;
+  }
+}
+
+/* Hoja de impresión: respaldo si el PDF no se puede generar */
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .topbar,
+  .site-header,
+  .hero,
+  .form-panel,
+  .mobile-summary,
+  .toast,
+  .modal,
+  .site-footer,
+  .share-card,
+  .section:not(:has(.results-panel)) {
+    display: none !important;
+  }
+
+  .calculator {
+    margin: 0;
+    padding: 0;
+  }
+
+  .calc-grid {
+    display: block;
+  }
+
+  .results-panel {
+    box-shadow: none !important;
+    border: 1px solid #9db3cc;
+    break-inside: avoid;
   }
 }
 

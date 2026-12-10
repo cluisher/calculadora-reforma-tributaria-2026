@@ -176,6 +176,8 @@ index.html              Estructura de la página y formularios
 styles.css              Diseño responsive y tema visual
 app.js                  Motor de cálculo, gráfico, PDF y compartición
 _headers                Cabeceras de seguridad y caché para Cloudflare
+manifest.webmanifest    Manifiesto PWA (instalable)
+sw.js                   Service worker: red primero, caché sin conexión
 deploy.sh               Genera dist/ y publica en Cloudflare Pages
 assets/vendor/          Chart.js y jsPDF locales
 assets/fonts/           Montserrat y Work Sans (WOFF2)

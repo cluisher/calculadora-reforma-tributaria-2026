@@ -32,6 +32,64 @@
     smmlv2027: 1897981
   };
 
+  const SCENARIOS = {
+    single: {
+      profiles: ["employee"],
+      salary: 4500000,
+      independentIncome: 0,
+      businessCosts: 0,
+      dependents: 0,
+      companyRevenue: 0,
+      companyCosts: 0,
+      expenses: [
+        { name: "Arriendo", amount: 1200000, frequency: "monthly" },
+        { name: "Mercado", amount: 800000, frequency: "monthly" },
+        { name: "Transporte", amount: 250000, frequency: "monthly" }
+      ]
+    },
+    family: {
+      profiles: ["employee"],
+      salary: 8000000,
+      independentIncome: 0,
+      businessCosts: 0,
+      dependents: 3,
+      companyRevenue: 0,
+      companyCosts: 0,
+      expenses: [
+        { name: "Arriendo", amount: 1800000, frequency: "monthly" },
+        { name: "Colegio", amount: 900000, frequency: "monthly" },
+        { name: "Mercado", amount: 1000000, frequency: "monthly" },
+        { name: "Transporte", amount: 300000, frequency: "monthly" },
+        { name: "SOAT", amount: 1200000, frequency: "annual" }
+      ]
+    },
+    independent: {
+      profiles: ["independent"],
+      salary: 0,
+      independentIncome: 7000000,
+      businessCosts: 1500000,
+      dependents: 1,
+      companyRevenue: 0,
+      companyCosts: 0,
+      expenses: [
+        { name: "Arriendo u oficina", amount: 900000, frequency: "monthly" },
+        { name: "Plataformas digitales", amount: 500000, frequency: "monthly" }
+      ]
+    },
+    company: {
+      profiles: ["company"],
+      salary: 0,
+      independentIncome: 0,
+      businessCosts: 0,
+      dependents: 0,
+      companyRevenue: 40000000,
+      companyCosts: 26000000,
+      companyRegime: "ordinary",
+      companyActivity: "commerce",
+      expenses: [{ name: "Arriendo oficina", amount: 1500000, frequency: "monthly" }]
+    }
+  };
+
   const STORAGE_KEY = "reforma-calc-state-v1";
   const VALID_PROFILES = ["employee", "independent", "company"];
   const VALID_ACTIVITIES = ["commerce", "shops", "food", "professional"];
@@ -1999,6 +2057,19 @@
     $("calculadora").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
+  document.querySelectorAll("[data-scenario]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const scenario = SCENARIOS[button.dataset.scenario];
+      if (!scenario) return;
+      applyState({ ...DEFAULT_STATE, ...scenario });
+      clearTimeout(calcTimer);
+      lastBadge = "Escenario";
+      calculate({ badge: "Escenario", announce: true });
+      scheduleSave();
+      showToast("Escenario cargado. Edítalo con tus datos.");
+    });
+  });
+
   $("btnClearExample").addEventListener("click", () => {
     applyState({
       profiles: [],
@@ -2172,6 +2243,14 @@
     if (restored) {
       showToast("Recuperamos tu última estimación.");
     }
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {
+        /* Sin conexión segura o sin soporte: la página sigue funcionando. */
+      });
+    });
   }
 
   init();

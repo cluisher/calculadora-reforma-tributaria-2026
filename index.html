@@ -25,6 +25,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23004884'/%3E%3Crect x='16' y='12' width='32' height='40' rx='5' fill='%23fff'/%3E%3Crect x='21' y='18' width='22' height='8' rx='2' fill='%23E6EFFD'/%3E%3Ccircle cx='24' cy='34' r='3' fill='%23004884'/%3E%3Ccircle cx='32' cy='34' r='3' fill='%23004884'/%3E%3Ccircle cx='40' cy='34' r='3' fill='%23004884'/%3E%3Ccircle cx='24' cy='43' r='3' fill='%23004884'/%3E%3Ccircle cx='32' cy='43' r='3' fill='%23004884'/%3E%3Ccircle cx='40' cy='43' r='3' fill='%23004884'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/worksans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="styles.css">
   <script defer src="assets/vendor/chart.umd.min.js"></script>
   <script defer src="assets/vendor/jspdf.umd.min.js?v=4.2.1"></script>
@@ -182,6 +184,16 @@
               <p>Los campos vienen con un ejemplo. Edítalos para ver tu propia estimación.</p>
             </div>
             <button class="link-button" type="button" id="btnClearExample">Empezar de cero</button>
+          </div>
+
+          <div class="scenario-block">
+            <p class="chips-label" id="scenarioLabel">Empieza con un escenario</p>
+            <div class="chips" role="group" aria-labelledby="scenarioLabel">
+              <button class="chip" type="button" data-scenario="single">Empleado sin dependientes</button>
+              <button class="chip" type="button" data-scenario="family">Familia con arriendo y colegio</button>
+              <button class="chip" type="button" data-scenario="independent">Independiente</button>
+              <button class="chip" type="button" data-scenario="company">Empresa</button>
+            </div>
           </div>
 
           <section class="card step" aria-labelledby="stepProfile">

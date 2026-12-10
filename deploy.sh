@@ -16,7 +16,7 @@ fi
 
 rm -rf dist
 mkdir -p dist
-cp index.html styles.css app.js _headers dist/
+cp index.html styles.css app.js _headers manifest.webmanifest sw.js dist/
 cp -r assets dist/
 
 "${WRANGLER[@]}" pages deploy dist \
