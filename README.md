@@ -145,6 +145,15 @@ ajustes avanzados".
 
 - Sitio estático sin servidor de datos: todo se calcula en el navegador y ningún
   ingreso se envía a terceros.
+- Sin captcha (Turnstile) a propósito: no hay endpoints que reciban envíos y
+  Cloudflare Pages entrega el sitio desde su red, así que la concurrencia no
+  satura ningún servidor propio. Si algún día existe un backend, ahí sí se
+  pondría Turnstile con verificación en el servidor.
+- Cifrado: los datos no salen del dispositivo, así que el cifrado en reposo no
+  aplica; en tránsito protegen HTTPS/TLS 1.3 de Cloudflare, que con navegadores
+  actuales puede negociar intercambio de claves híbrido poscuántico
+  (X25519MLKEM768). No se promete «cifrado post-cuántico» de los datos porque
+  sería inexacto.
 - Cabeceras en `_headers`: CSP (`script-src 'self'`, sin marcos ni objetos),
   `X-Frame-Options: DENY`, `nosniff` y permisos mínimos.
 - Librerías locales fijadas (Chart.js 4.4.7 y jsPDF 4.2.1), sin CDN en tiempo de
