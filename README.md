@@ -3,7 +3,9 @@
 Calculadora web, sin dependencias de servidor, que estima cuánto cambiaría tu
 bolsillo en 2027 frente a 2026 con la ponencia para primer debate del
 **Proyecto de Ley 477 de 2026** ("Ley de Rescate Económico", aprobada en primer
-debate el 4 de diciembre de 2026).
+debate el 4 de diciembre de 2026). El segundo debate está citado para el 14 de
+diciembre de 2026; hasta entonces, el texto aprobado en primer debate sigue siendo
+la referencia vigente.
 
 > **Aviso:** el proyecto aún está en trámite y puede cambiar. Esta herramienta es
 > informativa e independiente: no es un sitio oficial del Gobierno de Colombia ni
@@ -12,8 +14,10 @@ debate el 4 de diciembre de 2026).
 ## Funcionalidad
 
 - Perfiles combinables: **empleado**, **independiente** y **empresa**.
-- Ingresos mensuales, costos deducibles, dependientes y gastos del hogar
-  (arriendo, colegio, plataformas, mercado, transporte, etc.).
+- Ingresos mensuales, costos deducibles, dependientes y gastos del hogar.
+- Gastos con frecuencia **mensual o anual**: SOAT, predial, RTM, seguro todo
+  riesgo, impuesto vehicular y cualquier otro gasto anual. Los anuales se usan
+  completos en el cálculo y solo se dividen entre 12 para el equivalente mensual.
 - Comparación anual **2026 vs 2027** con inflación esperada y ajuste de ingresos
   configurables.
 - Resultado principal: cambio estimado en el disponible neto anual y mensual,
@@ -68,6 +72,11 @@ Las cifras son **anuales en pesos colombianos**. Para 2027 se aplica el ajuste d
 ingresos (por defecto la misma inflación) a los ingresos y costos, y la inflación
 a los gastos del hogar.
 
+Cada gasto puede marcarse como **mensual** o **anual**. El total mensual que se
+muestra en el formulario suma los gastos mensuales más 1/12 de los anuales; sin
+embargo, el cálculo del año usa el valor anual completo. Así, un SOAT, un predial,
+una RTM o un seguro todo riesgo no se multiplican por 12 por error.
+
 ### Personas naturales (empleado e independiente)
 
 1. **Ingreso bruto anual:** salario y/u honorarios mensuales × 12.
@@ -116,14 +125,15 @@ mensual), y el desglose separa:
 | Inflación 2027 (por defecto) | 5,5% |
 | Ajuste de ingresos (por defecto) | 5,5% |
 
-Fuentes consultadas el 9 de diciembre de 2026:
+Fuentes consultadas el 10 de diciembre de 2026:
 
 - estatuto.co · Resumen de la ponencia para primer debate del PL 477 de 2026.
 - Actualícese · Nueva tabla de renta para personas naturales.
 - El Tiempo · Aportes a salud de empleados e independientes.
 - DIAN · Proyecto de resolución de UVT 2027.
-- BBVA Research · Proyecciones de inflación para 2027.
+- BBVA Research y Bancolombia · Proyecciones de inflación para 2027.
 - Deloitte · Alerta sobre la ponencia de la Ley de Rescate Económico.
+- Infobae · Segundo debate citado para el 14 de diciembre de 2026.
 
 Los parámetros oficiales (UVT, SMMLV) se pueden editar en "Parámetros oficiales y
 ajustes avanzados".

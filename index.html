@@ -147,7 +147,8 @@
               <p>
                 El cálculo usa la ponencia para primer debate del Proyecto de Ley 477 de 2026
                 (<strong>Ley de Rescate Económico</strong>), aprobada el 4 de diciembre de 2026.
-                El texto puede cambiar en los siguientes debates.
+                Esa sigue siendo la referencia vigente: el segundo debate está citado para el
+                14 de diciembre de 2026 y el texto puede cambiar.
               </p>
               <a href="#metodologia">Ver qué incluye y qué no</a>
             </div>
@@ -317,8 +318,8 @@
             <div class="step__head">
               <span class="step__num" aria-hidden="true">4</span>
               <div>
-                <h3 id="stepExpenses">Tus gastos mensuales</h3>
-                <p>Arriendo, colegio, plataformas, mercado y otros.</p>
+                <h3 id="stepExpenses">Tus gastos</h3>
+                <p>Arriendo, colegio, impuestos anuales y otros. Elige si cada valor es mensual o anual.</p>
               </div>
             </div>
 
@@ -329,7 +330,8 @@
               Agregar gasto
             </button>
 
-            <div class="chips" aria-label="Sugerencias de gastos">
+            <p class="chips-label">Gastos mensuales</p>
+            <div class="chips" aria-label="Sugerencias de gastos mensuales">
               <button class="chip" type="button" data-expense="Arriendo">Arriendo</button>
               <button class="chip" type="button" data-expense="Colegio">Colegio</button>
               <button class="chip" type="button" data-expense="Plataformas digitales">Plataformas</button>
@@ -339,10 +341,27 @@
               <button class="chip" type="button" data-expense="Seguros">Seguros</button>
             </div>
 
-            <div class="expense-total">
-              <span>Total mensual</span>
-              <strong id="expenseTotal">$0</strong>
+            <p class="chips-label">Impuestos y seguros anuales</p>
+            <div class="chips" aria-label="Sugerencias de gastos anuales">
+              <button class="chip" type="button" data-expense="SOAT" data-expense-frequency="annual">SOAT</button>
+              <button class="chip" type="button" data-expense="Predial" data-expense-frequency="annual">Predial</button>
+              <button class="chip" type="button" data-expense="Revisión técnico-mecánica" data-expense-frequency="annual" aria-label="Revisión técnico-mecánica">RTM</button>
+              <button class="chip" type="button" data-expense="Seguro todo riesgo" data-expense-frequency="annual">Todo riesgo</button>
+              <button class="chip" type="button" data-expense="Impuesto vehicular" data-expense-frequency="annual">Impuesto vehicular</button>
             </div>
+            <p class="chips-note">Los valores anuales se dividen entre 12 para el total mensual, pero se calculan completos al año.</p>
+
+            <div class="expense-total">
+              <div class="expense-total__primary">
+                <span>Total mensual equivalente</span>
+                <strong id="expenseTotal">$0</strong>
+              </div>
+              <div class="expense-total__secondary">
+                <span>Total anual</span>
+                <strong id="expenseAnnualTotal">$0</strong>
+              </div>
+            </div>
+            <p class="expense-total__hint" id="expenseTotalHint">Incluye 1/12 de los gastos marcados como anuales. El cálculo anual usa su valor completo.</p>
           </section>
 
           <section class="card step" aria-labelledby="stepAssumptions">
@@ -617,8 +636,9 @@
             <h3>Inflación y año siguiente</h3>
             <p>
               Tus ingresos se proyectan con el ajuste que elijas y tus gastos con la inflación
-              esperada. El impacto de la reforma se separa del efecto inflacionario para que
-              puedas ver qué parte del cambio obedece a cada factor.
+              esperada. Los gastos marcados como anuales (SOAT, predial, RTM, todo riesgo y
+              otros) se suman una vez al año y solo se dividen entre 12 para mostrar su
+              equivalente mensual. El impacto de la reforma se separa del efecto inflacionario.
             </p>
           </article>
         </div>
@@ -630,6 +650,7 @@
               <li>Impuesto de renta de personas naturales y cambios en rentas exentas y deducciones.</li>
               <li>Nueva cotización progresiva a salud y aportes a pensión.</li>
               <li>Renta ordinaria de empresas y régimen SIMPLE.</li>
+              <li>Gastos mensuales y anuales, incluidos SOAT, predial, RTM y seguros.</li>
               <li>Proyección de gastos e ingresos con inflación y ajuste salarial.</li>
             </ul>
           </div>
@@ -671,7 +692,7 @@
         <div class="section__head">
           <span class="eyebrow">Documentación</span>
           <h2>Fuentes y fecha de corte</h2>
-          <p>Información consultada el 9 de diciembre de 2026.</p>
+          <p>Información consultada el 10 de diciembre de 2026. No hay un texto nuevo aprobado: el segundo debate está citado para el 14 de diciembre y la UVT 2027 sigue como propuesta de la DIAN.</p>
         </div>
         <div class="sources-grid">
           <a class="source-card" href="https://estatuto.co/reforma" target="_blank" rel="noopener noreferrer">
@@ -701,13 +722,19 @@
           <a class="source-card" href="https://www.bbva.com/es/co/economia-y-finanzas/bbva-research-colombia-anticipa-los-retos-economicos-de-2027-y-las-oportunidades-para-planificar-las-finanzas-de-hogares-y-empresas/" target="_blank" rel="noopener noreferrer">
             <span class="source-card__tag">Inflación</span>
             <h3>BBVA Research · Proyecciones 2027</h3>
-            <p>Inflación de cierre estimada en 5,4% para 2027 y contexto macroeconómico.</p>
+            <p>Inflación de cierre estimada en 5,4%; Bancolombia proyecta 5,5%, el valor usado por defecto.</p>
             <span class="source-card__link">Abrir fuente <svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
           </a>
           <a class="source-card" href="https://www.deloitte.com/content/dam/assets-zone4/latam/es/docs/services/tax/2026/Ley-de-Rescate-Economico_120226.pdf" target="_blank" rel="noopener noreferrer">
             <span class="source-card__tag">Empresas</span>
             <h3>Deloitte · Alerta de la ponencia</h3>
             <p>Tarifa general, sobretasa, SIMPLE y cambios de la ponencia para primer debate.</p>
+            <span class="source-card__link">Abrir fuente <svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+          </a>
+          <a class="source-card" href="https://www.infobae.com/colombia/2026/12/09/ley-de-rescate-economico-la-camara-de-representantes-designo-a-los-coordinadores-y-ponentes-para-el-segundo-debate-del-proyecto/" target="_blank" rel="noopener noreferrer">
+            <span class="source-card__tag">Estado legislativo</span>
+            <h3>Infobae · Segundo debate</h3>
+            <p>La plenaria de la Cámara discutirá el proyecto el 14 de diciembre de 2026; aún no hay texto aprobado en segundo debate.</p>
             <span class="source-card__link">Abrir fuente <svg aria-hidden="true"><use href="#i-arrow"></use></svg></span>
           </a>
         </div>
@@ -739,7 +766,7 @@
     </div>
     <div class="container footer__bottom">
       <p>Herramienta informativa · No es un sitio oficial del Gobierno de Colombia.</p>
-      <p>Actualizado el 9 de diciembre de 2026 · Cifras en pesos colombianos (COP).</p>
+      <p>Actualizado el 10 de diciembre de 2026 · Cifras en pesos colombianos (COP).</p>
     </div>
   </footer>
 

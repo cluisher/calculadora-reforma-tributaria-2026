@@ -35,6 +35,7 @@
   const STORAGE_KEY = "reforma-calc-state-v1";
   const VALID_PROFILES = ["employee", "independent", "company"];
   const VALID_ACTIVITIES = ["commerce", "shops", "food", "professional"];
+  const VALID_FREQUENCIES = ["monthly", "annual"];
 
   const PROFILE_LABELS = {
     employee: "Empleado",
@@ -191,7 +192,10 @@
       ? source.expenses
           .map((item) => ({
             name: String(item && item.name ? item.name : "").slice(0, 80),
-            amount: Math.max(0, toNumber(item && item.amount))
+            amount: Math.max(0, toNumber(item && item.amount)),
+            frequency: VALID_FREQUENCIES.includes(item && item.frequency)
+              ? item.frequency
+              : "monthly"
           }))
           .filter((item) => item.name || item.amount > 0)
       : [];
@@ -315,6 +319,28 @@
      Gastos
      ------------------------------------------------------------------------ */
 
+  function expenseTotals(expenses) {
+    let monthlyRecurring = 0;
+    let annualItems = 0;
+
+    expenses.forEach((item) => {
+      const amount = Math.max(0, toNumber(item && item.amount));
+      if (item && item.frequency === "annual") {
+        annualItems += amount;
+      } else {
+        monthlyRecurring += amount;
+      }
+    });
+
+    const annual = monthlyRecurring * 12 + annualItems;
+    return {
+      monthlyRecurring,
+      annualItems,
+      monthlyEquivalent: annual / 12,
+      annual
+    };
+  }
+
   function createExpenseRow(item = {}) {
     const row = document.createElement("div");
     row.className = "expense-row";
@@ -339,8 +365,23 @@
     amount.inputMode = "numeric";
     amount.className = "expense-row__amount";
     amount.placeholder = "0";
-    amount.setAttribute("aria-label", "Monto mensual del gasto");
     amount.value = item.amount ? nfNumber.format(item.amount) : "0";
+
+    const frequency = document.createElement("select");
+    frequency.className = "expense-row__frequency";
+    frequency.setAttribute("aria-label", "Frecuencia del gasto");
+    frequency.innerHTML =
+      '<option value="monthly">Mensual</option><option value="annual">Anual</option>';
+    frequency.value = item.frequency === "annual" ? "annual" : "monthly";
+
+    const syncAmountLabel = () => {
+      amount.setAttribute(
+        "aria-label",
+        frequency.value === "annual" ? "Monto anual del gasto" : "Monto mensual del gasto"
+      );
+    };
+    syncAmountLabel();
+    frequency.addEventListener("change", syncAmountLabel);
 
     money.append(prefix, amount);
 
@@ -350,7 +391,7 @@
     remove.setAttribute("aria-label", "Eliminar gasto");
     remove.innerHTML = '<svg aria-hidden="true"><use href="#i-trash"></use></svg>';
 
-    row.append(name, money, remove);
+    row.append(name, money, frequency, remove);
     return row;
   }
 
@@ -374,22 +415,27 @@
     return Array.from($("expenseList").querySelectorAll(".expense-row"))
       .map((row) => ({
         name: row.querySelector(".expense-row__name").value.trim(),
-        amount: parseMoney(row.querySelector(".expense-row__amount").value)
+        amount: parseMoney(row.querySelector(".expense-row__amount").value),
+        frequency:
+          row.querySelector(".expense-row__frequency").value === "annual"
+            ? "annual"
+            : "monthly"
       }))
       .filter((item) => item.name || item.amount > 0);
   }
 
   function updateExpenseTotal() {
-    const total = readExpenses().reduce((sum, item) => sum + item.amount, 0);
-    $("expenseTotal").textContent = formatCOP(total);
+    const totals = expenseTotals(readExpenses());
+    $("expenseTotal").textContent = formatCOP(totals.monthlyEquivalent);
+    $("expenseAnnualTotal").textContent = formatCOP(totals.annual);
   }
 
-  function addExpense(name = "", amount = 0, focus = "name") {
+  function addExpense(name = "", amount = 0, focus = "name", frequency = "monthly") {
     const list = $("expenseList");
     const empty = list.querySelector(".empty-expenses");
     if (empty) empty.remove();
 
-    const row = createExpenseRow({ name, amount });
+    const row = createExpenseRow({ name, amount, frequency });
     list.append(row);
     updateExpenseTotal();
 
@@ -700,12 +746,9 @@
     const uvt = year === 2027 ? state.uvt2027 : state.uvt2026;
     const smmlv = year === 2027 ? state.smmlv2027 : state.smmlv2026;
 
-    const expensesMonthly = state.expenses.reduce(
-      (sum, item) => sum + Math.max(0, item.amount),
-      0
-    );
+    const homeExpenses = expenseTotals(state.expenses);
     const expensesFactor = year === 2027 ? 1 + state.inflation / 100 : 1;
-    const expenses = expensesMonthly * 12 * expensesFactor;
+    const expenses = homeExpenses.annual * expensesFactor;
 
     const incomeBeforeTax = personal.rentaLiquida + company.profitBeforeTax;
     const totalTax = personal.totalTax + company.tax;
@@ -719,6 +762,7 @@
       personal,
       company,
       expenses,
+      expenseTotals: homeExpenses,
       grossTotal: personal.grossAnnual + company.revenueAnnual,
       costsTotal: personal.businessCostsAnnual + company.costsAnnual,
       incomeBeforeTax,
@@ -1072,7 +1116,7 @@
         hide: !hasCompany
       },
       {
-        label: "Gastos personales",
+        label: "Gastos del hogar",
         a: result.base.expenses,
         b: result.next.expenses,
         good: "down",
@@ -1635,24 +1679,21 @@
     );
 
     const assumptions = [
-      `Perfil: ${profileLabels(state.profiles) || "Sin perfil definido"}.`,
-      `UVT 2026: ${formatCOP(state.uvt2026)} · UVT 2027: ${formatCOP(state.uvt2027)}.`,
-      `Salario mínimo 2026: ${formatCOP(state.smmlv2026)} · 2027 estimado: ${formatCOP(state.smmlv2027)}.`,
-      `Inflación esperada 2027: ${formatPercent(state.inflation)} · Ajuste de ingresos: ${formatPercent(state.incomeAdjustment)}.`,
-      `Dependientes: ${state.dependents}. La deducción de 72 UVT por dependiente se elimina en 2027.`,
-      `Régimen de empresa: ${companyDetail(result) || "No aplica"}.`,
+      `Perfil: ${profileLabels(state.profiles) || "Sin perfil definido"} · Régimen de empresa: ${companyDetail(result) || "No aplica"}.`,
+      `UVT 2026: ${formatCOP(state.uvt2026)} · UVT 2027: ${formatCOP(state.uvt2027)} · SMMLV 2026: ${formatCOP(state.smmlv2026)} · 2027 estimado: ${formatCOP(state.smmlv2027)}.`,
+      `Inflación 2027: ${formatPercent(state.inflation)} · Ajuste de ingresos: ${formatPercent(state.incomeAdjustment)} · Dependientes: ${state.dependents}. La deducción de 72 UVT por dependiente se elimina en 2027.`,
+      `Gastos del hogar 2026: ${formatCOP(result.base.expenseTotals.monthlyEquivalent)}/mes y ${formatCOP(result.base.expenseTotals.annual)}/año. Los anuales se usan completos y solo se dividen entre 12 para el equivalente mensual.`,
       "Cifras anuales en pesos colombianos. No incluye parafiscales del empleador, ICA, GMF, dividendos, impuesto al patrimonio ni ganancias ocasionales."
     ];
     y = sectionWithBullets("Supuestos del cálculo", assumptions, y);
 
     const sources = [
-      "estatuto.co · Resumen de la ponencia para primer debate del PL 477 de 2026.",
-      "Actualícese · Nueva tabla de renta para personas naturales.",
-      "El Tiempo · Aportes a salud de empleados e independientes.",
-      "DIAN · Proyecto de resolución de UVT 2027.",
-      "BBVA Research · Proyecciones de inflación para 2027.",
-      "Deloitte · Alerta sobre la ponencia de la Ley de Rescate Económico.",
-      "Fuentes consultadas el 9 de diciembre de 2026."
+      "estatuto.co y Deloitte · Ponencia para primer debate del PL 477 de 2026.",
+      "Actualícese y El Tiempo · Tabla de renta y aportes a salud.",
+      "DIAN · Proyecto de resolución de UVT 2027 ($55.673).",
+      "BBVA Research y Bancolombia · Inflación 2027 (5,4%–5,5%).",
+      "Infobae · Segundo debate citado para el 14 de diciembre de 2026.",
+      "Fuentes consultadas el 10 de diciembre de 2026. El texto de primer debate sigue vigente."
     ];
     y = sectionWithBullets("Fuentes consultadas", sources, y, 7.5);
 
@@ -1798,6 +1839,9 @@
     ) {
       syncProfileUI();
     }
+    if (target.closest("#expenseList")) {
+      updateExpenseTotal();
+    }
     markDirty();
     scheduleCalculate();
     scheduleSave();
@@ -1863,7 +1907,12 @@
         return;
       }
 
-      addExpense(name, 0, "amount");
+      addExpense(
+        name,
+        0,
+        "amount",
+        chip.dataset.expenseFrequency === "annual" ? "annual" : "monthly"
+      );
     });
   });
 
