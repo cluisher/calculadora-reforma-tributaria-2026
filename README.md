@@ -141,6 +141,18 @@ Fuentes consultadas el 10 de diciembre de 2026:
 Los parámetros oficiales (UVT, SMMLV) se pueden editar en "Parámetros oficiales y
 ajustes avanzados".
 
+## Seguridad
+
+- Sitio estático sin servidor de datos: todo se calcula en el navegador y ningún
+  ingreso se envía a terceros.
+- Cabeceras en `_headers`: CSP (`script-src 'self'`, sin marcos ni objetos),
+  `X-Frame-Options: DENY`, `nosniff` y permisos mínimos.
+- Librerías locales fijadas (Chart.js 4.4.7 y jsPDF 4.2.1), sin CDN en tiempo de
+  ejecución. Al actualizar un archivo de `assets/` hay que cambiar su `?v=` en
+  `index.html` para evitar la caché `immutable`.
+- El estado compartido (`#s=...`) y el guardado local se validan y acotan
+  (longitud, número de gastos y montos) antes de renderizarse con `textContent`.
+
 ## Alcance y limitaciones
 
 No incluye parafiscales del empleador, ICA, GMF, dividendos, impuesto al

@@ -36,6 +36,9 @@
   const VALID_PROFILES = ["employee", "independent", "company"];
   const VALID_ACTIVITIES = ["commerce", "shops", "food", "professional"];
   const VALID_FREQUENCIES = ["monthly", "annual"];
+  const MAX_EXPENSES = 100;
+  const MAX_ENCODED_STATE_LENGTH = 20000;
+  const MAX_MONEY = 1e15;
 
   const PROFILE_LABELS = {
     employee: "Empleado",
@@ -114,7 +117,7 @@
 
   function parseMoney(value) {
     const digits = String(value ?? "").replace(/\D/g, "");
-    return digits ? Number(digits) : 0;
+    return digits ? Math.min(Number(digits), MAX_MONEY) : 0;
   }
 
   function formatCOP(value) {
@@ -191,9 +194,10 @@
 
     const expenses = Array.isArray(source.expenses)
       ? source.expenses
+          .slice(0, MAX_EXPENSES)
           .map((item) => ({
             name: String(item && item.name ? item.name : "").slice(0, 80),
-            amount: Math.max(0, toNumber(item && item.amount)),
+            amount: clamp(toNumber(item && item.amount), 0, MAX_MONEY),
             frequency: VALID_FREQUENCIES.includes(item && item.frequency)
               ? item.frequency
               : "monthly"
@@ -203,12 +207,12 @@
 
     return {
       profiles,
-      salary: Math.max(0, toNumber(source.salary)),
-      independentIncome: Math.max(0, toNumber(source.independentIncome)),
-      businessCosts: Math.max(0, toNumber(source.businessCosts)),
+      salary: clamp(toNumber(source.salary), 0, MAX_MONEY),
+      independentIncome: clamp(toNumber(source.independentIncome), 0, MAX_MONEY),
+      businessCosts: clamp(toNumber(source.businessCosts), 0, MAX_MONEY),
       dependents: clamp(Math.round(toNumber(source.dependents)), 0, 4),
-      companyRevenue: Math.max(0, toNumber(source.companyRevenue)),
-      companyCosts: Math.max(0, toNumber(source.companyCosts)),
+      companyRevenue: clamp(toNumber(source.companyRevenue), 0, MAX_MONEY),
+      companyCosts: clamp(toNumber(source.companyCosts), 0, MAX_MONEY),
       companyRegime: source.companyRegime === "simple" ? "simple" : "ordinary",
       companyActivity: VALID_ACTIVITIES.includes(source.companyActivity)
         ? source.companyActivity
@@ -287,6 +291,9 @@
   }
 
   function decodeState(encoded) {
+    if (typeof encoded !== "string" || encoded.length > MAX_ENCODED_STATE_LENGTH) {
+      return null;
+    }
     try {
       const padded =
         encoded.replace(/-/g, "+").replace(/_/g, "/") +
@@ -2149,7 +2156,7 @@
     if (!initialState) {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
+        if (saved && saved.length <= 100000) {
           initialState = JSON.parse(saved);
           restored = Boolean(initialState);
         }
