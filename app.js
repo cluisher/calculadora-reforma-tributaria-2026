@@ -93,6 +93,7 @@
   let calcTimer = null;
   let saveTimer = null;
   let toastTimer = null;
+  let announceTimer = null;
   let hasCalculated = false;
 
   /* ------------------------------------------------------------------------
@@ -374,22 +375,26 @@
       '<option value="monthly">Mensual</option><option value="annual">Anual</option>';
     frequency.value = item.frequency === "annual" ? "annual" : "monthly";
 
-    const syncAmountLabel = () => {
-      amount.setAttribute(
-        "aria-label",
-        frequency.value === "annual" ? "Monto anual del gasto" : "Monto mensual del gasto"
-      );
-    };
-    syncAmountLabel();
-    frequency.addEventListener("change", syncAmountLabel);
-
     money.append(prefix, amount);
 
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "icon-button";
-    remove.setAttribute("aria-label", "Eliminar gasto");
+    remove.dataset.action = "remove-expense";
     remove.innerHTML = '<svg aria-hidden="true"><use href="#i-trash"></use></svg>';
+
+    const syncLabels = () => {
+      const expenseLabel = name.value.trim() || "este gasto";
+      amount.setAttribute(
+        "aria-label",
+        `Monto ${frequency.value === "annual" ? "anual" : "mensual"} de ${expenseLabel}`
+      );
+      frequency.setAttribute("aria-label", `Frecuencia de ${expenseLabel}`);
+      remove.setAttribute("aria-label", `Eliminar ${expenseLabel}`);
+    };
+    syncLabels();
+    name.addEventListener("input", syncLabels);
+    frequency.addEventListener("change", syncLabels);
 
     row.append(name, money, frequency, remove);
     return row;
@@ -800,7 +805,7 @@
     hasCalculated = true;
 
     if (options.badge) lastBadge = options.badge;
-    renderResults(result, options.badge || lastBadge);
+    renderResults(result, options.badge || lastBadge, Boolean(options.announce));
     renderMiniCards(result);
     renderBreakdown(result);
     renderDetailTable(result);
@@ -835,7 +840,17 @@
     );
   }
 
-  function renderResults(result, badge) {
+  function announceResult(message) {
+    const region = $("resultAnnouncement");
+    if (!region) return;
+    clearTimeout(announceTimer);
+    region.textContent = "";
+    announceTimer = setTimeout(() => {
+      region.textContent = message;
+    }, 120);
+  }
+
+  function renderResults(result, badge, announce = false) {
     const state = result.state;
 
     if (!hasAnyData(state)) {
@@ -848,16 +863,31 @@
       $("impactReform").textContent = "$ 0";
       $("impactInflation").textContent = "$ 0";
       $("impactIncome").textContent = "$ 0";
+      $("headlineLabel").textContent = "Cambio estimado en tu bolsillo";
+      $("mobileLabel").textContent = "Impacto anual";
       $("mobileAmount").textContent = "$ 0";
-      $("mobileSummary").setAttribute("aria-hidden", "true");
+      $("mobileAmount").classList.remove("is-saving", "is-loss");
+      if (announce) {
+        announceResult(
+          "Sin datos. Selecciona cómo generas tus ingresos y completa tus datos para ver la estimación."
+        );
+      }
       return;
     }
 
     const headline = result.headline;
     const amount = Math.abs(headline);
 
+    const isSaving = headline < -0.5;
+    const isLoss = headline > 0.5;
+
     $("headlineAmount").textContent = formatCOP(amount);
-    $("headlineAmount").classList.toggle("is-saving", headline < -0.5);
+    $("headlineAmount").classList.toggle("is-saving", isSaving);
+    $("headlineLabel").textContent = isLoss
+      ? "Pérdida estimada en tu bolsillo"
+      : isSaving
+        ? "Ganancia estimada en tu bolsillo"
+        : "Cambio estimado en tu bolsillo";
     $("headlineMonthly").textContent = formatCOP(amount / 12);
     $("impactReform").textContent = formatSignedCOP(result.reformImpact);
     $("impactInflation").textContent = formatSignedCOP(result.inflationImpact);
@@ -889,8 +919,27 @@
         `(${formatSignedCOP(result.inflationImpact)}).`;
     }
 
+    $("mobileLabel").textContent = isLoss
+      ? "Pérdida anual"
+      : isSaving
+        ? "Ganancia anual"
+        : "Impacto anual";
     $("mobileAmount").textContent = formatCOP(amount);
-    $("mobileSummary").setAttribute("aria-hidden", "false");
+    $("mobileAmount").classList.toggle("is-saving", isSaving);
+    $("mobileAmount").classList.toggle("is-loss", isLoss);
+
+    if (announce) {
+      if (Math.abs(headline) < 1) {
+        announceResult(
+          "Resultado: tu disponible neto se mantiene prácticamente igual entre 2026 y 2027."
+        );
+      } else {
+        announceResult(
+          `Resultado: ${headline > 0 ? "pierdes" : "ganas"} ${formatCOP(amount)} al año, ` +
+            `equivalentes a ${formatCOP(amount / 12)} al mes.`
+        );
+      }
+    }
   }
 
   function setMiniDelta(element, delta, kind) {
@@ -1728,17 +1777,27 @@
 
   function buildSummary(url) {
     const result = currentResult || ensureFresh();
+    const amount = formatCOP(Math.abs(result.headline));
+    const totalLabel =
+      result.headline > 0.5
+        ? "Pérdida total al año"
+        : result.headline < -0.5
+          ? "Ganancia total al año"
+          : "Cambio total al año";
     const text = [
       "Impacto estimado de la reforma tributaria 2026 (2026 → 2027)",
       `• Solo por la reforma: ${formatSignedCOP(result.reformImpact)} al año`,
       `• Inflación en gastos: ${formatSignedCOP(result.inflationImpact)} al año`,
       `• Ajuste de ingresos: ${formatSignedCOP(result.incomeEffect)} al año`,
-      `• Cambio total en tu bolsillo: ${formatSignedCOP(result.headline)} al año`
+      `• ${totalLabel}: ${amount}`
     ].join("\n");
 
     const short =
-      `Mi cambio estimado en el bolsillo es ${formatSignedCOP(result.headline)} al año. ` +
-      "Abre el enlace para ver el detalle con tus datos.";
+      result.headline > 0.5
+        ? `Con la reforma tributaria, mi bolsillo tendría ${amount} menos al año.`
+        : result.headline < -0.5
+          ? `Con la reforma tributaria, mi bolsillo tendría ${amount} más al año.`
+          : "Con la reforma tributaria, mi bolsillo quedaría prácticamente igual.";
 
     return {
       text,
@@ -1853,6 +1912,7 @@
 
     if (!state.profiles.length) {
       $("profileError").hidden = false;
+      $("resultAnnouncement").textContent = "";
       $("profileError").scrollIntoView({ behavior: "smooth", block: "center" });
       showToast("Selecciona al menos una forma de generar ingresos.");
       profilesInputs[0].focus();
@@ -1861,15 +1921,13 @@
 
     $("profileError").hidden = true;
     clearTimeout(calcTimer);
-    calculate({ badge: "Calculado" });
-
-    if (window.matchMedia("(max-width: 1080px)").matches) {
-      $("results").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    calculate({ badge: "Calculado", announce: true });
+    $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("results").focus({ preventScroll: true });
   });
 
   $("expenseList").addEventListener("click", (event) => {
-    const button = event.target.closest("[aria-label='Eliminar gasto']");
+    const button = event.target.closest("[data-action='remove-expense']");
     if (!button) return;
     const row = button.closest(".expense-row");
     if (row) removeExpense(row);
@@ -1977,6 +2035,19 @@
     downloadPdf();
   });
 
+  $("btnEdit").addEventListener("click", () => {
+    $("calculadora").scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(() => {
+      $("formTitle").focus({ preventScroll: true });
+    }, 320);
+  });
+
+  $("mobileDetailLink").addEventListener("click", () => {
+    window.setTimeout(() => {
+      $("results").focus({ preventScroll: true });
+    }, 320);
+  });
+
   [$("btnShare"), $("btnShareForm"), $("btnShareResult")].forEach((button) => {
     button.addEventListener("click", openShareDialog);
   });
@@ -2047,6 +2118,20 @@
       }
     });
   });
+
+  if ("IntersectionObserver" in window) {
+    const summary = $("mobileSummary");
+    const detailLink = $("mobileDetailLink");
+    new IntersectionObserver(
+      (entries) => {
+        const concealed = entries.some((entry) => entry.isIntersecting);
+        summary.classList.toggle("is-concealed", concealed);
+        summary.toggleAttribute("inert", concealed);
+        detailLink.tabIndex = concealed ? -1 : 0;
+      },
+      { threshold: 0.12 }
+    ).observe($("results"));
+  }
 
   /* ------------------------------------------------------------------------
      Inicio

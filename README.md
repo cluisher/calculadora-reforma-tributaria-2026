@@ -25,9 +25,12 @@ la referencia vigente.
 - Gráfico comparativo (Chart.js local) y desglose del efecto.
 - Descarga del resultado en **PDF** generado con jsPDF (texto, tabla y gráfico).
 - Compartición por redes, correo y WhatsApp, además de copia del enlace.
+- Metadatos Open Graph y Twitter Card con imagen de vista previa 1200×630.
 - Estado guardado en `localStorage` y compartible mediante el hash de la URL
   (`#s=...`). Todo se calcula en el navegador.
 - Diseño responsive inspirado en GOV.CO, sin logos ni identidad institucional.
+- Accesibilidad: foco visible, etiquetas dinámicas para cada gasto, regiones de
+  estado, tabla desplazable con teclado y objetivos táctiles de 44 px.
 
 ## Demo en vivo
 
@@ -155,6 +158,7 @@ _headers                Cabeceras de seguridad y caché para Cloudflare
 deploy.sh               Genera dist/ y publica en Cloudflare Pages
 assets/vendor/          Chart.js y jsPDF locales
 assets/fonts/           Montserrat y Work Sans (WOFF2)
+assets/og-image.png     Imagen de vista previa para redes sociales
 ```
 
 ## Navegadores
